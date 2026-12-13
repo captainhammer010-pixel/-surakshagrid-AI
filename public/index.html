@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SurakshaGrid AI — सुरक्षाग्रिड AI | Jalaun Rural Transformer Protection</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">⚡</div>
+        <div>
+          <h1 class="brand-title">SurakshaGrid AI</h1>
+          <p class="brand-sub" data-i18n="subtitle">उरई–जालौन ग्रामीण ट्रांसफार्मर सुरक्षा प्रणाली</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="pill-btn lang-btn" type="button" title="Switch Language">
+          <span id="langLabel">English</span>
+        </button>
+        <button id="resetDemoBtn" class="pill-btn ghost-btn" type="button" data-i18n="reset_btn">रीसेट</button>
+      </div>
+    </header>
+
+    <!-- Honest Telemetry Notice -->
+    <div class="honesty-strip" id="honestyStrip">
+      <span class="dot-live"></span>
+      <span data-i18n="honesty_banner">
+        नियंत्रित डेमो टेलीमेट्री • AI मॉडल असली Kaggle ट्रांसफार्मर डेटा (18,994 रीडिंग) पर प्रशिक्षित
+      </span>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <section class="summary-strip" aria-label="Grid Summary">
+      <div class="stat-pill total">
+        <span class="stat-num" id="statTotal">-</span>
+        <span class="stat-lbl" data-i18n="stat_total">कुल ट्रांसफार्मर</span>
+      </div>
+      <div class="stat-pill danger">
+        <span class="stat-num" id="statHighRisk">-</span>
+        <span class="stat-lbl" data-i18n="stat_high_risk">उच्च खतरा</span>
+      </div>
+      <div class="stat-pill warn">
+        <span class="stat-num" id="statWarning">-</span>
+        <span class="stat-lbl" data-i18n="stat_warning">चेतावनी</span>
+      </div>
+      <div class="stat-pill safe">
+        <span class="stat-num" id="statNormal">-</span>
+        <span class="stat-lbl" data-i18n="stat_normal">सामान्य</span>
+      </div>
+    </section>
+
+    <!-- Main View Panels -->
+    <main class="main-content">
+      <!-- TAB 1: TRANSFORMER HEALTH LIST (Feature 1) -->
+      <section id="tab-transformers" class="tab-panel active">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="list_heading">गाँव ट्रांसफार्मर सूची (प्राथमिकता अनुसार)</h2>
+            <p class="muted-text" data-i18n="list_sub">लाल कार्ड पर तुरंत जांच करें — किसी भी ट्रांसफार्मर पर टैप करें</p>
+          </div>
+          <div class="filter-row" id="transformerFilters">
+            <button class="chip active" data-filter="ALL" data-i18n="filter_all">सभी</button>
+            <button class="chip" data-filter="HIGH_RISK" data-i18n="filter_high">खतरा</button>
+            <button class="chip" data-filter="WARNING" data-i18n="filter_warn">चेतावनी</button>
+            <button class="chip" data-filter="NORMAL" data-i18n="filter_norm">सामान्य</button>
+          </div>
+        </div>
+        <div id="transformerList" class="card-grid"></div>
+      </section>
+
+      <!-- TAB 2: ALERTS & LINEMAN ACTION WORKFLOW (Features 2 & 4) -->
+      <section id="tab-alerts" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="alerts_heading">प्राथमिकता अलर्ट और लाइनमैन कार्यप्रवाह</h2>
+            <p class="muted-text" data-i18n="alerts_sub">अलर्ट खोलें, स्थिति बदलें (जांच शुरू → खराबी मिली → ठीक किया गया)</p>
+          </div>
+          <div class="filter-row" id="alertFilters">
+            <button class="chip active" data-alert-filter="OPEN" data-i18n="filter_open">खुले अलर्ट</button>
+            <button class="chip" data-alert-filter="HIGH_RISK" data-i18n="filter_high">खतरा</button>
+            <button class="chip" data-alert-filter="ALL" data-i18n="filter_all">सभी</button>
+          </div>
+        </div>
+
+        <div class="lineman-bar">
+          <label for="linemanNameInput" data-i18n="lineman_label">लाइनमैन नाम:</label>
+          <input id="linemanNameInput" type="text" value="Ramesh Kumar (Lineman)" />
+        </div>
+
+        <div id="alertsList" class="stack-list"></div>
+
+        <div class="section-divider">
+          <h3 data-i18n="audit_heading">हाल के कार्य और सुरक्षा लॉग (Audit Log)</h3>
+        </div>
+        <div id="auditLogList" class="audit-list"></div>
+      </section>
+
+      <!-- TAB 3: ACTIVE PROTECTION SIMULATOR + AI PROOF (Feature 3) -->
+      <section id="tab-protection" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="prot_heading">स्वचालित लोड सुरक्षा सिम्युलेटर (Active Protection)</h2>
+            <p class="muted-text" data-i18n="prot_sub">
+              लगातार ओवरलोड (≥100% या ≥55°C, 3 सेकंड) पर सिर्फ गैर-जरूरी लोड बंद होता है — जरूरी सप्लाई चालू रहती है
+            </p>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <div class="sim-top-row">
+            <div class="form-group">
+              <label for="simTransformerSelect" data-i18n="select_dt">ट्रांसफार्मर चुनें:</label>
+              <select id="simTransformerSelect"></select>
+            </div>
+            <div id="simStatusBadge" class="status-badge NORMAL">NORMAL</div>
+          </div>
+
+          <!-- Load Status Cards: Critical vs Non-Critical -->
+          <div class="relay-visual-grid">
+            <div class="relay-box critical on" id="criticalRelayBox">
+              <div class="relay-led green-led"></div>
+              <div class="relay-info">
+                <span class="relay-tag" data-i18n="crit_tag">जरूरी लोड (Critical Load)</span>
+                <strong id="simCritName">पेयजल और स्वास्थ्य केंद्र</strong>
+                <span class="relay-state" id="simCritState" data-i18n="always_on">हमेशा चालू (ON)</span>
+              </div>
+            </div>
+            <div class="relay-box noncritical on" id="nonCriticalRelayBox">
+              <div class="relay-led orange-led" id="nonCritLed"></div>
+              <div class="relay-info">
+                <span class="relay-tag" data-i18n="noncrit_tag">गैर-जरूरी लोड (Relay Controlled)</span>
+                <strong id="simNonCritName">सिंचाई पंप और स्ट्रीट लाइट</strong>
+                <span class="relay-state" id="simNonCritState">चालू (ON)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="preset-row">
+            <button type="button" class="preset-btn safe" data-preset="normal" data-i18n="preset_normal">सामान्य (55%)</button>
+            <button type="button" class="preset-btn warn" data-preset="warning" data-i18n="preset_warning">चेतावनी (86%)</button>
+            <button type="button" class="preset-btn danger" data-preset="overload" data-i18n="preset_overload">ओवरलोड ट्रिप (112%)</button>
+            <button type="button" class="preset-btn cool" data-preset="recover" data-i18n="preset_recover">सुरक्षित वापसी (50%)</button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="slider-group">
+            <div class="slider-label">
+              <span data-i18n="load_lbl">ट्रांसफार्मर लोड (Load %)</span>
+              <strong id="simLoadVal">60%</strong>
+            </div>
+            <input id="simLoadSlider" type="range" min="20" max="150" value="60" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span data-i18n="temp_lbl">तेल का तापमान (Oil Temp °C)</span>
+              <strong id="simTempVal">36°C</strong>
+            </div>
+            <input id="simTempSlider" type="range" min="22" max="85" value="36" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span data-i18n="volt_lbl">औसत वोल्टेज (Voltage V)</span>
+              <strong id="simVoltVal">230 V</strong>
+            </div>
+            <input id="simVoltSlider" type="range" min="165" max="260" value="230" />
+          </div>
+
+          <div class="timer-banner" id="simTimerBanner">
+            <span id="simTimerText" data-i18n="timer_idle">सिस्टम सामान्य निगरानी में है। रिले सुरक्षा तैयार है।</span>
+          </div>
+
+          <div class="ml-live-readout">
+            <div>
+              <span class="mini-lbl" data-i18n="ai_risk_score">संयुक्त जोखिम स्कोर</span>
+              <strong id="simRiskScore">18%</strong>
+            </div>
+            <div>
+              <span class="mini-lbl" data-i18n="rf_prob">ML मॉडल (Random Forest)</span>
+              <strong id="simRfProb">14%</strong>
+            </div>
+            <div>
+              <span class="mini-lbl" data-i18n="prot_state_lbl">रिले स्थिति</span>
+              <strong id="simProtState">NORMAL</strong>
+            </div>
+          </div>
+
+          <div class="sim-actions-row">
+            <button id="simApplyNowBtn" type="button" class="primary-btn" data-i18n="save_reading_btn">
+              डेटाबेस में रीडिंग सेव करें
+            </button>
+            <a href="https://wokwi.com/projects/481829790729222145" target="_blank" rel="noopener noreferrer" class="secondary-btn">
+              🔌 <span data-i18n="open_wokwi">Wokwi ESP32 हार्डवेयर सिमुलेशन खोलें</span>
+            </a>
+          </div>
+
+          <p class="safety-note" data-i18n="safety_disclaimer">
+            सुरक्षा सूचना: यह एक कम-वोल्टेज सिमुलेशन अवधारणा है। वास्तविक 11 kV / 433 V ट्रांसफार्मर पर उपयोग के लिए प्रमाणित रिले/ब्रेकर, योग्य इंजीनियर और DISCOM अनुमति अनिवार्य है।
+          </p>
+        </div>
+
+        <!-- Real AI Model & Kaggle Proof Card -->
+        <div class="model-proof-card">
+          <div class="proof-head">
+            <h3 data-i18n="model_proof_title">असली AI मॉडल व Kaggle डेटासेट रिपोर्ट (Honest Metrics)</h3>
+            <span class="badge-real" data-i18n="verified_badge">Day-Grouped 80/20 Test</span>
+          </div>
+          <p class="muted-text" id="modelDatasetMeta">Loading dataset evaluation metrics...</p>
+          <div class="metrics-grid" id="modelMetricsGrid"></div>
+          <div class="feat-imp-wrap">
+            <h4 data-i18n="feat_imp_title">शीर्ष सेंसर संकेतक (Feature Importance)</h4>
+            <div id="featureImportanceBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: VILLAGE OUTAGE MAP (Feature 5) -->
+      <section id="tab-map" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="map_heading">उरई–जालौन ट्रांसफार्मर व आउटेज मानचित्र</h2>
+            <p class="muted-text" data-i18n="map_sub">किसी भी पिन पर टैप करें और तुरंत स्थिति व लोड देखें</p>
+          </div>
+          <div class="filter-row" id="mapFilters">
+            <button class="chip active" data-map-filter="ALL" data-i18n="filter_all">सभी</button>
+            <button class="chip" data-map-filter="HIGH_RISK" data-i18n="filter_high">खतरा</button>
+            <button class="chip" data-map-filter="WARNING" data-i18n="filter_warn">चेतावनी</button>
+            <button class="chip" data-map-filter="ISOLATED" data-i18n="filter_isolated">लोड कटा हुआ</button>
+          </div>
+        </div>
+        <div id="villageMap" class="map-box"></div>
+        <div class="map-legend">
+          <span><i class="legend-dot red"></i> <span data-i18n="filter_high">उच्च खतरा</span></span>
+          <span><i class="legend-dot yellow"></i> <span data-i18n="filter_warn">चेतावनी</span></span>
+          <span><i class="legend-dot green"></i> <span data-i18n="filter_norm">सामान्य</span></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-tab="transformers" type="button">
+        <span class="nav-ico">⚡</span>
+        <span class="nav-txt" data-i18n="nav_dt">ट्रांसफार्मर</span>
+      </button>
+      <button class="nav-btn" data-tab="alerts" type="button">
+        <span class="nav-ico">🔔</span>
+        <span class="nav-txt" data-i18n="nav_alerts">अलर्ट (<span id="navAlertBadge">0</span>)</span>
+      </button>
+      <button class="nav-btn" data-tab="protection" type="button">
+        <span class="nav-ico">🛡️</span>
+        <span class="nav-txt" data-i18n="nav_prot">सुरक्षा AI</span>
+      </button>
+      <button class="nav-btn" data-tab="map" type="button">
+        <span class="nav-ico">🗺️</span>
+        <span class="nav-txt" data-i18n="nav_map">नक्शा</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Transformer Detail Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-id" id="modalDtId">DT-JLN-01</span>
+          <h3 id="modalDtTitle">Transformer Name</h3>
+          <p class="muted-text" id="modalDtVillage">Village</p>
+        </div>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modalBodyContent">
+        <div id="modalAlertBox" class="modal-alert-box hidden"></div>
+        <div class="detail-metrics" id="modalMetricsRow"></div>
+        <div class="detail-loads" id="modalLoadsRow"></div>
+        <div class="chart-wrap">
+          <canvas id="detailTrendChart" height="150"></canvas>
+        </div>
+        <div class="modal-actions">
+          <button id="replayKaggleBtn" type="button" class="secondary-btn" data-i18n="replay_kaggle">
+            📊 असली Kaggle रीडिंग टेस्ट करें
+          </button>
+          <button id="openSimForDtBtn" type="button" class="primary-btn" data-i18n="test_in_sim">
+            🛡️ सुरक्षा सिम्युलेटर में खोलें
+          </button>
+        </div>
+        <div id="replayResultBox" class="replay-box hidden"></div>
+        <h4 data-i18n="recent_logs_title">हाल की गतिविधि</h4>
+        <div id="modalLogsList" class="audit-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

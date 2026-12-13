@@ -1,0 +1,964 @@
+/* SurakshaGrid AI — Mobile-first Hindi/English Field Client */
+
+const I18N = {
+  hi: {
+    subtitle: "उरई–जालौन ग्रामीण ट्रांसफार्मर सुरक्षा प्रणाली",
+    reset_btn: "रीसेट",
+    honesty_banner:
+      "नियंत्रित डेमो टेलीमेट्री • AI मॉडल असली Kaggle ट्रांसफार्मर डेटा (18,994 रीडिंग) पर प्रशिक्षित",
+    stat_total: "कुल ट्रांसफार्मर",
+    stat_high_risk: "उच्च खतरा",
+    stat_warning: "चेतावनी",
+    stat_normal: "सामान्य",
+    list_heading: "गाँव ट्रांसफार्मर सूची (प्राथमिकता अनुसार)",
+    list_sub: "लाल कार्ड पर तुरंत जांच करें — किसी भी ट्रांसफार्मर पर टैप करें",
+    filter_all: "सभी",
+    filter_high: "उच्च खतरा",
+    filter_warn: "चेतावनी",
+    filter_norm: "सामान्य",
+    filter_open: "खुले अलर्ट",
+    filter_isolated: "लोड कटा हुआ",
+    alerts_heading: "प्राथमिकता अलर्ट और लाइनमैन कार्यप्रवाह",
+    alerts_sub: "अलर्ट खोलें, स्थिति बदलें (जांच शुरू → खराबी मिली → ठीक किया गया)",
+    lineman_label: "लाइनमैन नाम:",
+    audit_heading: "हाल के कार्य और सुरक्षा लॉग (Audit Log)",
+    prot_heading: "स्वचालित लोड सुरक्षा सिम्युलेटर (Active Protection)",
+    prot_sub:
+      "लगातार ओवरलोड (≥100% या ≥55°C, 3 सेकंड) पर सिर्फ गैर-जरूरी लोड बंद होता है — जरूरी सप्लाई चालू रहती है",
+    select_dt: "ट्रांसफार्मर चुनें:",
+    crit_tag: "जरूरी लोड (Critical Load)",
+    noncrit_tag: "गैर-जरूरी लोड (Relay Controlled)",
+    always_on: "हमेशा चालू (ON)",
+    preset_normal: "सामान्य (55%)",
+    preset_warning: "चेतावनी (86%)",
+    preset_overload: "ओवरलोड ट्रिप (112%)",
+    preset_recover: "सुरक्षित वापसी (50%)",
+    load_lbl: "ट्रांसफार्मर लोड (Load %)",
+    temp_lbl: "तेल का तापमान (Oil Temp °C)",
+    volt_lbl: "औसत वोल्टेज (Voltage V)",
+    timer_idle: "सिस्टम सामान्य निगरानी में है। रिले सुरक्षा तैयार है।",
+    ai_risk_score: "संयुक्त जोखिम स्कोर",
+    rf_prob: "ML मॉडल (Random Forest)",
+    prot_state_lbl: "रिले स्थिति",
+    save_reading_btn: "डेटाबेस में रीडिंग सेव करें",
+    open_wokwi: "Wokwi ESP32 हार्डवेयर सिमुलेशन खोलें",
+    safety_disclaimer:
+      "सुरक्षा सूचना: यह एक कम-वोल्टेज सिमुलेशन अवधारणा है। वास्तविक 11 kV / 433 V ट्रांसफार्मर पर उपयोग के लिए प्रमाणित रिले/ब्रेकर, योग्य इंजीनियर और DISCOM अनुमति अनिवार्य है।",
+    model_proof_title: "असली AI मॉडल व Kaggle डेटासेट रिपोर्ट (Honest Metrics)",
+    verified_badge: "Day-Grouped 80/20 Test",
+    feat_imp_title: "शीर्ष सेंसर संकेतक (Feature Importance)",
+    map_heading: "उरई–जालौन ट्रांसफार्मर व आउटेज मानचित्र",
+    map_sub: "किसी भी पिन पर टैप करें और तुरंत स्थिति व लोड देखें",
+    nav_dt: "ट्रांसफार्मर",
+    nav_alerts: "अलर्ट",
+    nav_prot: "सुरक्षा AI",
+    nav_map: "नक्शा",
+    replay_kaggle: "📊 असली Kaggle रीडिंग टेस्ट करें",
+    test_in_sim: "🛡️ सुरक्षा सिम्युलेटर में खोलें",
+    recent_logs_title: "हाल की गतिविधि",
+    load_short: "लोड",
+    temp_short: "तेल ताप",
+    volt_short: "वोल्टेज",
+    risk_short: "जोखिम",
+    crit_on: "जरूरी लोड: चालू (ON)",
+    noncrit_on: "गैर-जरूरी: चालू",
+    noncrit_off: "गैर-जरूरी: कटा हुआ (ISOLATED)",
+    btn_visit: "जांच शुरू",
+    btn_issue: "खराबी मिली",
+    btn_repair: "ठीक किया गया",
+    btn_escalate: "आगे भेजें",
+    btn_close: "बंद करें",
+    view_details: "विवरण देखें",
+    saved_db: "डेटाबेस में सहेजा गया ✓",
+    note_placeholder: "टिप्पणी लिखें (उदा. ढीला कनेक्शन ठीक किया)",
+    no_alerts: "इस फ़िल्टर में कोई अलर्ट नहीं है।",
+    status_names: {
+      HIGH_RISK: "उच्च खतरा",
+      WARNING: "चेतावनी",
+      NORMAL: "सामान्य",
+    },
+    wf_names: {
+      NEW: "नया अलर्ट",
+      VISIT_STARTED: "जांच शुरू",
+      ISSUE_FOUND: "खराबी मिली",
+      REPAIRED: "ठीक किया गया",
+      ESCALATED: "आगे भेजा गया",
+      CLOSED: "बंद",
+    },
+  },
+  en: {
+    subtitle: "Orai–Jalaun Rural Transformer Protection System",
+    reset_btn: "Reset",
+    honesty_banner:
+      "Controlled Demo Telemetry • ML model trained on real Kaggle transformer data (18,994 readings)",
+    stat_total: "Total Units",
+    stat_high_risk: "High Risk",
+    stat_warning: "Warning",
+    stat_normal: "Normal",
+    list_heading: "Village Transformer List (Priority Ranked)",
+    list_sub: "Inspect red cards immediately — tap any transformer for details",
+    filter_all: "All",
+    filter_high: "High Risk",
+    filter_warn: "Warning",
+    filter_norm: "Normal",
+    filter_open: "Open Alerts",
+    filter_isolated: "Load Isolated",
+    alerts_heading: "Prioritized Alerts & Lineman Action Workflow",
+    alerts_sub: "Open an alert and update field status (Start Visit → Issue Found → Repaired)",
+    lineman_label: "Lineman Name:",
+    audit_heading: "Recent Field Actions & Protection Audit Log",
+    prot_heading: "Automatic Load Protection Simulator",
+    prot_sub:
+      "Sustained overload (≥100% or ≥55°C for 3s) isolates only non-critical load — critical supply stays ON",
+    select_dt: "Select Transformer:",
+    crit_tag: "Critical Load (Protected)",
+    noncrit_tag: "Non-Critical Load (Relay Controlled)",
+    always_on: "ALWAYS ON",
+    preset_normal: "Normal (55%)",
+    preset_warning: "Warning (86%)",
+    preset_overload: "Overload Trip (112%)",
+    preset_recover: "Safe Cool (50%)",
+    load_lbl: "Transformer Load (%)",
+    temp_lbl: "Oil Temperature (°C)",
+    volt_lbl: "Average Voltage (V)",
+    timer_idle: "System in normal monitoring. Relay protection ready.",
+    ai_risk_score: "Combined Risk Score",
+    rf_prob: "ML Model (Random Forest)",
+    prot_state_lbl: "Relay State",
+    save_reading_btn: "Save Reading to Database",
+    open_wokwi: "Open Wokwi ESP32 Hardware Sim",
+    safety_disclaimer:
+      "Safety Note: Low-voltage simulation concept. Real 11 kV / 433 V deployment requires certified protection hardware, qualified engineers, and DISCOM approval.",
+    model_proof_title: "Real AI Model & Kaggle Dataset Report (Honest Metrics)",
+    verified_badge: "Day-Grouped 80/20 Test",
+    feat_imp_title: "Top Sensor Feature Importance",
+    map_heading: "Orai–Jalaun Transformer & Outage Map",
+    map_sub: "Tap any pin to inspect live status and load priority",
+    nav_dt: "Transformers",
+    nav_alerts: "Alerts",
+    nav_prot: "Protection",
+    nav_map: "Map",
+    replay_kaggle: "📊 Replay Real Kaggle Reading",
+    test_in_sim: "🛡️ Open in Protection Sim",
+    recent_logs_title: "Recent Activity",
+    load_short: "Load",
+    temp_short: "Oil Temp",
+    volt_short: "Voltage",
+    risk_short: "Risk",
+    crit_on: "Critical: ON",
+    noncrit_on: "Non-Crit: ON",
+    noncrit_off: "Non-Crit: ISOLATED",
+    btn_visit: "Start Visit",
+    btn_issue: "Issue Found",
+    btn_repair: "Repaired",
+    btn_escalate: "Escalate",
+    btn_close: "Close",
+    view_details: "View Details",
+    saved_db: "Saved to database ✓",
+    note_placeholder: "Enter field note (e.g., tightened loose LT lug)",
+    no_alerts: "No alerts match this filter.",
+    status_names: {
+      HIGH_RISK: "HIGH RISK",
+      WARNING: "WARNING",
+      NORMAL: "NORMAL",
+    },
+    wf_names: {
+      NEW: "NEW",
+      VISIT_STARTED: "VISIT STARTED",
+      ISSUE_FOUND: "ISSUE FOUND",
+      REPAIRED: "REPAIRED",
+      ESCALATED: "ESCALATED",
+      CLOSED: "CLOSED",
+    },
+  },
+};
+
+const state = {
+  lang: "hi",
+  transformers: [],
+  alerts: [],
+  openAlertCount: 0,
+  actions: [],
+  modelInfo: null,
+  dtFilter: "ALL",
+  alertFilter: "OPEN",
+  mapFilter: "ALL",
+  selectedSimId: "DT-JLN-01",
+  kaggleSampleCursor: 0,
+  detailChart: null,
+  map: null,
+  markersLayer: null,
+  // Protection simulation local timers (3s danger trip, 5s cooldown restore)
+  dangerStartMs: null,
+  safeStartMs: null,
+  simTickHandle: null,
+  simCommitInFlight: false,
+  currentModalDtId: null,
+};
+
+function t(key) {
+  return I18N[state.lang][key] || key;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+async function apiFetch(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+function applyTranslations() {
+  document.documentElement.lang = state.lang;
+  document.getElementById("langLabel").textContent = state.lang === "hi" ? "English" : "हिंदी";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[state.lang][key]) {
+      el.textContent = I18N[state.lang][key];
+    }
+  });
+  const navAlerts = document.querySelector('[data-tab="alerts"] .nav-txt');
+  navAlerts.innerHTML = `${t("nav_alerts")} (<span id="navAlertBadge">${state.openAlertCount}</span>)`;
+
+  renderTransformers();
+  renderAlerts();
+  renderSimTransformerSelect();
+  updateSimRelayVisuals();
+  renderModelProof();
+  renderMapMarkers();
+  if (state.currentModalDtId && !document.getElementById("detailModal").classList.contains("hidden")) {
+    openTransformerModal(state.currentModalDtId, true);
+  }
+}
+
+async function loadAllData() {
+  try {
+    const alertUrl =
+      state.alertFilter === "HIGH_RISK"
+        ? "/api/alerts?status=ALL&severity=HIGH_RISK"
+        : `/api/alerts?status=${encodeURIComponent(state.alertFilter)}`;
+    const [dtRes, alRes, actRes, allOpen] = await Promise.all([
+      apiFetch("/api/transformers"),
+      apiFetch(alertUrl),
+      apiFetch("/api/actions?limit=20"),
+      apiFetch("/api/alerts?status=OPEN"),
+    ]);
+    state.transformers = dtRes.transformers || [];
+    state.alerts = alRes.alerts || [];
+    state.actions = actRes.actions || [];
+    state.openAlertCount = (allOpen.alerts || []).length;
+
+    document.getElementById("statTotal").textContent = dtRes.summary.total;
+    document.getElementById("statHighRisk").textContent = dtRes.summary.high_risk;
+    document.getElementById("statWarning").textContent = dtRes.summary.warning;
+    document.getElementById("statNormal").textContent = dtRes.summary.normal;
+    document.getElementById("navAlertBadge").textContent = state.openAlertCount;
+
+    renderTransformers();
+    renderAlerts();
+    renderAuditLogs();
+    renderSimTransformerSelect();
+    updateSimRelayVisuals();
+    renderMapMarkers();
+  } catch (err) {
+    showToast(`API Error: ${err.message}`);
+  }
+}
+
+function renderTransformers() {
+  const container = document.getElementById("transformerList");
+  const filtered = state.transformers.filter((dt) => {
+    if (state.dtFilter === "ALL") return true;
+    return dt.status === state.dtFilter;
+  });
+
+  container.innerHTML = filtered
+    .map((dt) => {
+      const name = state.lang === "hi" ? dt.name_hi : dt.name_en;
+      const village = state.lang === "hi" ? dt.village_hi : dt.village_en;
+      const statusTxt = t("status_names")[dt.status] || dt.status;
+      const nonCritOn = dt.non_critical_load_on === 1;
+      return `
+        <article class="dt-card ${dt.status}" data-dt-id="${dt.id}">
+          <div class="dt-top">
+            <div>
+              <span class="dt-code">${dt.id} • ${dt.capacity_kva} kVA</span>
+              <h3 class="dt-name">${name}</h3>
+              <p class="dt-village">📍 ${village}</p>
+            </div>
+            <span class="status-badge ${dt.status}">${statusTxt}</span>
+          </div>
+          <div class="dt-metrics-row">
+            <div class="dt-metric">
+              <span>${t("load_short")}</span>
+              <strong>${dt.load_pct ?? "-"}%</strong>
+            </div>
+            <div class="dt-metric">
+              <span>${t("temp_short")}</span>
+              <strong>${dt.oil_temp_c ?? "-"}°C</strong>
+            </div>
+            <div class="dt-metric">
+              <span>${t("risk_short")}</span>
+              <strong>${dt.risk_score ?? "-"}%</strong>
+            </div>
+          </div>
+          <div class="dt-bottom">
+            <span class="load-pill on">✓ ${t("crit_on")}</span>
+            <span class="load-pill ${nonCritOn ? "on" : "off"}">
+              ${nonCritOn ? t("noncrit_on") : "⛔ " + t("noncrit_off")}
+            </span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll(".dt-card").forEach((card) => {
+    card.addEventListener("click", () => openTransformerModal(card.dataset.dtId));
+  });
+}
+
+function renderAlerts() {
+  const container = document.getElementById("alertsList");
+  if (!state.alerts.length) {
+    container.innerHTML = `<div class="sim-card"><p class="muted-text">${t("no_alerts")}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = state.alerts
+    .map((a) => {
+      const dtName = state.lang === "hi" ? a.name_hi : a.name_en;
+      const village = state.lang === "hi" ? a.village_hi : a.village_en;
+      const issue = state.lang === "hi" ? a.issue_hi : a.issue_en;
+      const rec = state.lang === "hi" ? a.recommended_action_hi : a.recommended_action_en;
+      const sevTxt = t("status_names")[a.severity] || a.severity;
+      const wfTxt = t("wf_names")[a.workflow_status] || a.workflow_status;
+      const isClosed = ["REPAIRED", "CLOSED"].includes(a.workflow_status);
+
+      return `
+        <article class="alert-card ${a.severity} ${isClosed ? "closed" : ""}" data-alert-id="${a.id}">
+          <div class="alert-head">
+            <div>
+              <span class="dt-code">${a.transformer_id} • ${village}</span>
+              <h3 class="dt-name">${dtName}</h3>
+            </div>
+            <span class="status-badge ${a.severity}">${sevTxt} (${a.risk_score}%)</span>
+          </div>
+          <p class="alert-issue">${issue}</p>
+          <div class="alert-rec">👉 ${rec}</div>
+          <div class="alert-meta">
+            <span class="wf-badge">${wfTxt}</span>
+            <span>👷 ${a.assigned_to}</span>
+            <span>🕒 ${a.updated_at}</span>
+          </div>
+          <div class="action-note-row">
+            <input type="text" class="alert-note-input" placeholder="${t("note_placeholder")}" />
+          </div>
+          <div class="action-btn-grid">
+            <button type="button" class="wf-btn primary ${a.workflow_status === "VISIT_STARTED" ? "active-stage" : ""}" data-action="VISIT_STARTED">${t("btn_visit")}</button>
+            <button type="button" class="wf-btn warn ${a.workflow_status === "ISSUE_FOUND" ? "active-stage" : ""}" data-action="ISSUE_FOUND">${t("btn_issue")}</button>
+            <button type="button" class="wf-btn success ${a.workflow_status === "REPAIRED" ? "active-stage" : ""}" data-action="REPAIRED">${t("btn_repair")}</button>
+            <button type="button" class="wf-btn ${a.workflow_status === "ESCALATED" ? "active-stage" : ""}" data-action="ESCALATED">${t("btn_escalate")}</button>
+            <button type="button" class="wf-btn ${a.workflow_status === "CLOSED" ? "active-stage" : ""}" data-action="CLOSED">${t("btn_close")}</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll(".wf-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const card = btn.closest(".alert-card");
+      const alertId = card.dataset.alertId;
+      const actionType = btn.dataset.action;
+      const note = card.querySelector(".alert-note-input").value.trim();
+      const actor = document.getElementById("linemanNameInput").value.trim() || "Ramesh Kumar (Lineman)";
+      try {
+        await apiFetch(`/api/alerts/${alertId}/action`, {
+          method: "POST",
+          body: JSON.stringify({ action_type: actionType, actor_name: actor, notes: note }),
+        });
+        showToast(`${t("wf_names")[actionType]} ✓`);
+        await loadAllData();
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    });
+  });
+}
+
+function renderAuditLogs() {
+  const list = document.getElementById("auditLogList");
+  list.innerHTML = state.actions
+    .map((l) => {
+      const dtName = state.lang === "hi" ? l.name_hi : l.name_en;
+      return `
+        <div class="audit-item">
+          <div class="audit-top">
+            <span>${l.transformer_id} (${dtName}) — ${l.action_type}</span>
+            <span class="muted-text">${l.created_at}</span>
+          </div>
+          <div>${l.actor_name}: ${l.notes}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/* ===== FEATURE 3: PROTECTION SIMULATOR ===== */
+function renderSimTransformerSelect() {
+  const sel = document.getElementById("simTransformerSelect");
+  if (!state.transformers.length) return;
+  const current = state.selectedSimId || state.transformers[0].id;
+  sel.innerHTML = state.transformers
+    .map((dt) => {
+      const label = state.lang === "hi" ? `${dt.id} — ${dt.name_hi}` : `${dt.id} — ${dt.name_en}`;
+      return `<option value="${dt.id}">${label}</option>`;
+    })
+    .join("");
+  sel.value = current;
+  state.selectedSimId = sel.value;
+}
+
+function getSelectedSimDt() {
+  return state.transformers.find((x) => x.id === state.selectedSimId) || state.transformers[0];
+}
+
+function updateSimRelayVisuals() {
+  const dt = getSelectedSimDt();
+  if (!dt) return;
+  document.getElementById("simCritName").textContent =
+    state.lang === "hi" ? dt.critical_load_name_hi : dt.critical_load_name_en;
+  document.getElementById("simNonCritName").textContent =
+    state.lang === "hi" ? dt.non_critical_load_name_hi : dt.non_critical_load_name_en;
+
+  const nonCritBox = document.getElementById("nonCriticalRelayBox");
+  const nonCritLed = document.getElementById("nonCritLed");
+  const nonCritState = document.getElementById("simNonCritState");
+  const protStateEl = document.getElementById("simProtState");
+
+  const isOn = dt.non_critical_load_on === 1;
+  nonCritBox.classList.toggle("on", isOn);
+  nonCritBox.classList.toggle("isolated", !isOn);
+  nonCritLed.classList.toggle("off", !isOn);
+  nonCritState.textContent = isOn
+    ? state.lang === "hi" ? "चालू (ON)" : "ON"
+    : state.lang === "hi" ? "बंद / अलग किया गया (ISOLATED)" : "ISOLATED (OFF)";
+  protStateEl.textContent = dt.protection_state;
+}
+
+function syncSlidersToSelectedDt() {
+  const dt = getSelectedSimDt();
+  if (!dt) return;
+  document.getElementById("simLoadSlider").value = Math.round(dt.load_pct || 60);
+  document.getElementById("simTempSlider").value = Math.round(dt.oil_temp_c || 36);
+  document.getElementById("simVoltSlider").value = Math.round(dt.voltage_v || 230);
+  updateSliderLabels();
+  previewRiskScore();
+  updateSimRelayVisuals();
+}
+
+function updateSliderLabels() {
+  document.getElementById("simLoadVal").textContent = `${document.getElementById("simLoadSlider").value}%`;
+  document.getElementById("simTempVal").textContent = `${document.getElementById("simTempSlider").value}°C`;
+  document.getElementById("simVoltVal").textContent = `${document.getElementById("simVoltSlider").value} V`;
+}
+
+async function previewRiskScore() {
+  const load_pct = Number(document.getElementById("simLoadSlider").value);
+  const oil_temp_c = Number(document.getElementById("simTempSlider").value);
+  const avg_voltage_v = Number(document.getElementById("simVoltSlider").value);
+  try {
+    const res = await apiFetch("/api/predict-risk", {
+      method: "POST",
+      body: JSON.stringify({ load_pct, oil_temp_c, avg_voltage_v }),
+    });
+    document.getElementById("simRiskScore").textContent = `${res.risk_score}%`;
+    document.getElementById("simRfProb").textContent = `${res.ml_rf_probability}%`;
+    const badge = document.getElementById("simStatusBadge");
+    badge.className = `status-badge ${res.status}`;
+    badge.textContent = t("status_names")[res.status] || res.status;
+  } catch (_) {}
+}
+
+function startProtectionLoop() {
+  if (state.simTickHandle) clearInterval(state.simTickHandle);
+  state.simTickHandle = setInterval(async () => {
+    const protPanel = document.getElementById("tab-protection");
+    if (!protPanel || !protPanel.classList.contains("active")) {
+      state.dangerStartMs = null;
+      state.safeStartMs = null;
+      return;
+    }
+    if (state.simCommitInFlight) return;
+
+    const dt = getSelectedSimDt();
+    if (!dt) return;
+    const load_pct = Number(document.getElementById("simLoadSlider").value);
+    const oil_temp_c = Number(document.getElementById("simTempSlider").value);
+    const avg_voltage_v = Number(document.getElementById("simVoltSlider").value);
+
+    const isDanger = load_pct >= 100 || oil_temp_c >= 55;
+    const isSafe = load_pct < 80 && oil_temp_c < 45;
+    const isIsolated = dt.non_critical_load_on === 0;
+    const banner = document.getElementById("simTimerBanner");
+    const timerTxt = document.getElementById("simTimerText");
+    const now = Date.now();
+
+    if (isDanger) {
+      state.safeStartMs = null;
+      if (!isIsolated) {
+        if (!state.dangerStartMs) state.dangerStartMs = now;
+        const elapsed = (now - state.dangerStartMs) / 1000;
+        banner.className = "timer-banner danger";
+        if (elapsed >= 3.0) {
+          timerTxt.textContent =
+            state.lang === "hi"
+              ? "⚡ 3 सेकंड लगातार खतरा पूरा! गैर-जरूरी लोड काट दिया गया — जरूरी लोड चालू है।"
+              : "⚡ 3s sustained danger confirmed! Non-critical load ISOLATED — critical load stays ON.";
+          state.dangerStartMs = null;
+          state.simCommitInFlight = true;
+          try {
+            await commitProtectionStep(dt.id, load_pct, oil_temp_c, elapsed, 0, avg_voltage_v);
+          } finally {
+            state.simCommitInFlight = false;
+          }
+        } else {
+          const rem = (3.0 - elapsed).toFixed(1);
+          timerTxt.textContent =
+            state.lang === "hi"
+              ? `🚨 खतरनाक ओवरलोड! गैर-जरूरी लोड कटने में ${rem} सेकंड शेष...`
+              : `🚨 Dangerous overload! Isolating non-critical load in ${rem}s...`;
+        }
+      } else {
+        banner.className = "timer-banner danger";
+        timerTxt.textContent =
+          state.lang === "hi"
+            ? "🛡️ सुरक्षा सक्रिय: गैर-जरूरी लोड कटा हुआ है। जरूरी लोड सुरक्षित रूप से चालू है।"
+            : "🛡️ Protection active: Non-critical load isolated. Critical load remains ON.";
+      }
+    } else if (isSafe && isIsolated) {
+      state.dangerStartMs = null;
+      if (!state.safeStartMs) state.safeStartMs = now;
+      const elapsed = (now - state.safeStartMs) / 1000;
+      banner.className = "timer-banner warn";
+      if (elapsed >= 5.0) {
+        timerTxt.textContent =
+          state.lang === "hi"
+            ? "✅ 5 सेकंड सुरक्षित कूलडाउन पूरा! गैर-जरूरी लोड पुनः चालू किया गया।"
+            : "✅ 5s safe cooldown complete! Non-critical load RESTORED automatically.";
+        state.safeStartMs = null;
+        state.simCommitInFlight = true;
+        try {
+          await commitProtectionStep(dt.id, load_pct, oil_temp_c, 0, elapsed, avg_voltage_v);
+        } finally {
+          state.simCommitInFlight = false;
+        }
+      } else {
+        const rem = (5.0 - elapsed).toFixed(1);
+        timerTxt.textContent =
+          state.lang === "hi"
+            ? `⏳ सुरक्षित कूलडाउन जारी... ${rem} सेकंड में गैर-जरूरी लोड बहाल होगा`
+            : `⏳ Safe cooldown in progress... restoring non-critical load in ${rem}s`;
+      }
+    } else if (!isSafe && !isDanger) {
+      state.dangerStartMs = null;
+      state.safeStartMs = null;
+      banner.className = "timer-banner warn";
+      timerTxt.textContent =
+        state.lang === "hi"
+          ? "⚠️ चेतावनी: लोड/तापमान सामान्य से अधिक है। लाइनमैन अलर्ट भेजा गया।"
+          : "⚠️ Warning: Load/temp elevated above 80%/45°C. Lineman alert flagged.";
+    } else {
+      state.dangerStartMs = null;
+      state.safeStartMs = null;
+      banner.className = "timer-banner safe";
+      timerTxt.textContent = t("timer_idle");
+    }
+  }, 450);
+}
+
+async function commitProtectionStep(id, load_pct, oil_temp_c, dangerSec, safeSec, avg_voltage_v) {
+  try {
+    const res = await apiFetch("/api/protection/simulate", {
+      method: "POST",
+      body: JSON.stringify({
+        transformer_id: id,
+        load_pct,
+        oil_temp_c,
+        sustained_danger_sec: dangerSec,
+        safe_cooldown_sec: safeSec,
+        avg_voltage_v,
+      }),
+    });
+    if (res.event_logged === "AUTO_ISOLATED") {
+      showToast(state.lang === "hi" ? "🛡️ गैर-जरूरी लोड स्वतः बंद किया गया!" : "🛡️ Non-critical load isolated!");
+    } else if (res.event_logged === "AUTO_RESTORED") {
+      showToast(state.lang === "hi" ? "✅ गैर-जरूरी लोड सुरक्षित बहाल!" : "✅ Non-critical load restored!");
+    }
+    await loadAllData();
+    return res;
+  } catch (err) {
+    showToast(`Error: ${err.message}`);
+    return null;
+  }
+}
+
+/* ===== MODEL PROOF CARD ===== */
+async function loadModelInfo() {
+  try {
+    state.modelInfo = await apiFetch("/api/model-info");
+    renderModelProof();
+  } catch (_) {}
+}
+
+function renderModelProof() {
+  if (!state.modelInfo) return;
+  const m = state.modelInfo.metrics;
+  const rf = m.models.random_forest;
+  document.getElementById("modelDatasetMeta").textContent =
+    `${m.dataset.name} • ${m.dataset.total_merged_active_rows.toLocaleString()} active rows (${m.dataset.alarm_rows.toLocaleString()} alarms) • ${m.dataset.split_method}`;
+
+  document.getElementById("modelMetricsGrid").innerHTML = `
+    <div class="metric-tile"><span>Accuracy</span><strong>${(rf.accuracy * 100).toFixed(1)}%</strong></div>
+    <div class="metric-tile"><span>Recall (Faults)</span><strong>${(rf.recall * 100).toFixed(1)}%</strong></div>
+    <div class="metric-tile"><span>ROC-AUC</span><strong>${rf.roc_auc.toFixed(3)}</strong></div>
+    <div class="metric-tile"><span>F1 Score</span><strong>${rf.f1_score.toFixed(3)}</strong></div>
+  `;
+
+  const topFeats = Object.entries(m.feature_importance).slice(0, 6);
+  const maxImp = topFeats[0] ? topFeats[0][1] : 1;
+  document.getElementById("featureImportanceBars").innerHTML = topFeats
+    .map(
+      ([name, val]) => `
+      <div class="feat-bar-row">
+        <span class="feat-bar-name">${name}</span>
+        <div class="feat-bar-track"><div class="feat-bar-fill" style="width:${(val / maxImp) * 100}%"></div></div>
+        <strong>${(val * 100).toFixed(1)}%</strong>
+      </div>
+    `
+    )
+    .join("");
+}
+
+/* ===== FEATURE 5: LEAFLET VILLAGE MAP ===== */
+function ensureMapInitialized() {
+  if (state.map) {
+    setTimeout(() => state.map.invalidateSize(), 120);
+    return;
+  }
+  state.map = L.map("villageMap").setView([26.06, 79.42], 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 18,
+  }).addTo(state.map);
+  state.markersLayer = L.layerGroup().addTo(state.map);
+  renderMapMarkers();
+}
+
+function renderMapMarkers() {
+  if (!state.markersLayer) return;
+  state.markersLayer.clearLayers();
+  const filtered = state.transformers.filter((dt) => {
+    if (state.mapFilter === "ALL") return true;
+    if (state.mapFilter === "ISOLATED") return dt.non_critical_load_on === 0;
+    return dt.status === state.mapFilter;
+  });
+
+  filtered.forEach((dt) => {
+    const color =
+      dt.status === "HIGH_RISK" ? "#dc2626" : dt.status === "WARNING" ? "#d97706" : "#16a34a";
+    const marker = L.circleMarker([dt.latitude, dt.longitude], {
+      radius: 11,
+      fillColor: color,
+      color: "#ffffff",
+      weight: 2.5,
+      opacity: 1,
+      fillOpacity: 0.92,
+    });
+    const name = state.lang === "hi" ? dt.name_hi : dt.name_en;
+    const village = state.lang === "hi" ? dt.village_hi : dt.village_en;
+    const statusTxt = t("status_names")[dt.status] || dt.status;
+    const nonCritTxt = dt.non_critical_load_on === 1 ? t("noncrit_on") : t("noncrit_off");
+    marker.bindPopup(
+      `<strong>${dt.id}: ${name}</strong><br/>${village}<br/>${t("load_short")}: ${dt.load_pct}% | ${t("temp_short")}: ${dt.oil_temp_c}°C<br/>${statusTxt} • ${nonCritTxt}<br/><button type="button" class="popup-detail-btn" data-dt-id="${dt.id}">${t("view_details")}</button>`
+    );
+    marker.on("popupopen", (e) => {
+      const btn = e.popup.getElement()?.querySelector(".popup-detail-btn");
+      if (btn) {
+        btn.addEventListener("click", () => openTransformerModal(dt.id));
+      }
+    });
+    marker.on("click", () => {
+      marker.openPopup();
+    });
+    marker.on("dblclick", () => openTransformerModal(dt.id));
+    marker.addTo(state.markersLayer);
+  });
+}
+
+/* ===== TRANSFORMER DETAIL MODAL ===== */
+async function openTransformerModal(dtId, preserveReplayBox = false) {
+  state.currentModalDtId = dtId;
+  const modal = document.getElementById("detailModal");
+  if (!preserveReplayBox) {
+    document.getElementById("replayResultBox").classList.add("hidden");
+  }
+  modal.classList.remove("hidden");
+
+  try {
+    const data = await apiFetch(`/api/transformers/${dtId}`);
+    const dt = data.transformer;
+    const tel = data.latest_telemetry || {};
+    document.getElementById("modalDtId").textContent = `${dt.id} • ${dt.feeder_name}`;
+    document.getElementById("modalDtTitle").textContent =
+      state.lang === "hi" ? dt.name_hi : dt.name_en;
+    document.getElementById("modalDtVillage").textContent =
+      state.lang === "hi" ? dt.village_hi : dt.village_en;
+
+    const alertBox = document.getElementById("modalAlertBox");
+    const openAlert = (data.alerts || []).find((a) => !["REPAIRED", "CLOSED"].includes(a.workflow_status));
+    if (openAlert) {
+      const issue = state.lang === "hi" ? openAlert.issue_hi : openAlert.issue_en;
+      const rec = state.lang === "hi" ? openAlert.recommended_action_hi : openAlert.recommended_action_en;
+      alertBox.className = `modal-alert-box ${openAlert.severity}`;
+      alertBox.innerHTML = `<strong>${t("status_names")[openAlert.severity] || openAlert.severity}:</strong> ${issue}<br/>👉 ${rec}`;
+    } else {
+      alertBox.className = "modal-alert-box hidden";
+      alertBox.innerHTML = "";
+    }
+
+    document.getElementById("modalMetricsRow").innerHTML = `
+      <div class="metric-tile"><span>${t("load_short")}</span><strong>${tel.load_pct ?? "-"}%</strong></div>
+      <div class="metric-tile"><span>${t("temp_short")}</span><strong>${tel.oil_temp_c ?? "-"}°C</strong></div>
+      <div class="metric-tile"><span>${t("volt_short")}</span><strong>${tel.voltage_v ?? "-"}V</strong></div>
+      <div class="metric-tile"><span>${t("risk_short")}</span><strong>${tel.risk_score ?? "-"}%</strong></div>
+    `;
+
+    const nonCritOn = dt.non_critical_load_on === 1;
+    document.getElementById("modalLoadsRow").innerHTML = `
+      <div class="load-pill on">✓ ${state.lang === "hi" ? dt.critical_load_name_hi : dt.critical_load_name_en} (${t("always_on")})</div>
+      <div class="load-pill ${nonCritOn ? "on" : "off"}">${nonCritOn ? "✓" : "⛔"} ${state.lang === "hi" ? dt.non_critical_load_name_hi : dt.non_critical_load_name_en}</div>
+    `;
+
+    // Render Chart.js trend
+    const history = data.telemetry_history || [];
+    const labels = history.map((h) => (h.recorded_at || "").slice(11, 16));
+    const loads = history.map((h) => h.load_pct);
+    const temps = history.map((h) => h.oil_temp_c);
+
+    if (state.detailChart) state.detailChart.destroy();
+    const ctx = document.getElementById("detailTrendChart").getContext("2d");
+    state.detailChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          { label: "Load %", data: loads, borderColor: "#0b2545", tension: 0.25 },
+          { label: "Oil Temp °C", data: temps, borderColor: "#dc2626", tension: 0.25 },
+        ],
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } },
+    });
+
+    document.getElementById("modalLogsList").innerHTML = (data.action_logs || [])
+      .slice(0, 6)
+      .map(
+        (l) => `
+        <div class="audit-item">
+          <div class="audit-top"><span>${l.action_type}</span><span class="muted-text">${l.created_at}</span></div>
+          <div>${l.actor_name}: ${l.notes}</div>
+        </div>`
+      )
+      .join("") || `<p class="muted-text">-</p>`;
+  } catch (err) {
+    showToast(`Error: ${err.message}`);
+  }
+}
+
+/* ===== WIRE UP EVENTS ===== */
+function initEvents() {
+  // Tabs
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`tab-${target}`).classList.add("active");
+      if (target === "map") ensureMapInitialized();
+      if (target === "protection") syncSlidersToSelectedDt();
+    });
+  });
+
+  // Language toggle
+  document.getElementById("langToggleBtn").addEventListener("click", () => {
+    state.lang = state.lang === "hi" ? "en" : "hi";
+    applyTranslations();
+  });
+
+  // Reset Demo
+  document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+    try {
+      await apiFetch("/api/demo/reset", { method: "POST" });
+      state.dangerStartMs = null;
+      state.safeStartMs = null;
+      showToast(state.lang === "hi" ? "डेमो डेटा रीसेट किया गया" : "Demo reset complete");
+      await loadAllData();
+      syncSlidersToSelectedDt();
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
+  });
+
+  // Transformer filters
+  document.querySelectorAll("#transformerFilters .chip").forEach((c) => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#transformerFilters .chip").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      state.dtFilter = c.dataset.filter;
+      renderTransformers();
+    });
+  });
+
+  // Alert filters
+  document.querySelectorAll("#alertFilters .chip").forEach((c) => {
+    c.addEventListener("click", async () => {
+      document.querySelectorAll("#alertFilters .chip").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      state.alertFilter = c.dataset.alertFilter;
+      await loadAllData();
+    });
+  });
+
+  // Map filters
+  document.querySelectorAll("#mapFilters .chip").forEach((c) => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#mapFilters .chip").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      state.mapFilter = c.dataset.mapFilter;
+      renderMapMarkers();
+    });
+  });
+
+  // Simulator controls
+  document.getElementById("simTransformerSelect").addEventListener("change", (e) => {
+    state.selectedSimId = e.target.value;
+    state.dangerStartMs = null;
+    state.safeStartMs = null;
+    syncSlidersToSelectedDt();
+  });
+
+  ["simLoadSlider", "simTempSlider", "simVoltSlider"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      updateSliderLabels();
+      previewRiskScore();
+    });
+  });
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = btn.dataset.preset;
+      if (p === "normal") {
+        document.getElementById("simLoadSlider").value = 55;
+        document.getElementById("simTempSlider").value = 34;
+        document.getElementById("simVoltSlider").value = 232;
+      } else if (p === "warning") {
+        document.getElementById("simLoadSlider").value = 86;
+        document.getElementById("simTempSlider").value = 48;
+        document.getElementById("simVoltSlider").value = 212;
+      } else if (p === "overload") {
+        document.getElementById("simLoadSlider").value = 112;
+        document.getElementById("simTempSlider").value = 58;
+        document.getElementById("simVoltSlider").value = 198;
+      } else if (p === "recover") {
+        document.getElementById("simLoadSlider").value = 50;
+        document.getElementById("simTempSlider").value = 37;
+        document.getElementById("simVoltSlider").value = 229;
+      }
+      updateSliderLabels();
+      previewRiskScore();
+    });
+  });
+
+  document.getElementById("simApplyNowBtn").addEventListener("click", async () => {
+    const dt = getSelectedSimDt();
+    if (!dt) return;
+    const load_pct = Number(document.getElementById("simLoadSlider").value);
+    const oil_temp_c = Number(document.getElementById("simTempSlider").value);
+    const avg_voltage_v = Number(document.getElementById("simVoltSlider").value);
+    const dangerSec = load_pct >= 100 || oil_temp_c >= 55 ? 3.5 : 0;
+    const safeSec = load_pct < 80 && oil_temp_c < 45 ? 5.5 : 0;
+    const res = await commitProtectionStep(dt.id, load_pct, oil_temp_c, dangerSec, safeSec, avg_voltage_v);
+    if (res && !res.event_logged) {
+      showToast(t("saved_db"));
+    }
+  });
+
+  // Modal controls
+  const closeModal = () => {
+    document.getElementById("detailModal").classList.add("hidden");
+    state.currentModalDtId = null;
+  };
+  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+  document.getElementById("detailModal").addEventListener("click", (e) => {
+    if (e.target.id === "detailModal") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !document.getElementById("detailModal").classList.contains("hidden")) {
+      closeModal();
+    }
+  });
+
+  document.getElementById("openSimForDtBtn").addEventListener("click", () => {
+    if (!state.currentModalDtId) return;
+    state.selectedSimId = state.currentModalDtId;
+    document.getElementById("detailModal").classList.add("hidden");
+    document.querySelector('[data-tab="protection"]').click();
+  });
+
+  document.getElementById("replayKaggleBtn").addEventListener("click", async () => {
+    if (!state.currentModalDtId) return;
+    try {
+      const res = await apiFetch(
+        `/api/kaggle-replay/${state.currentModalDtId}?sample_index=${state.kaggleSampleCursor++}`,
+        { method: "POST" }
+      );
+      const box = document.getElementById("replayResultBox");
+      const row = res.kaggle_row;
+      const risk = res.assessment.risk;
+      box.innerHTML = `
+        <strong>Kaggle Real Row (${row.timestamp})</strong><br/>
+        ${t("load_short")}: ${row.load_pct}% | ${t("temp_short")}: ${row.raw_oil_temp_c}°C | ${t("volt_short")}: ${row.avg_voltage_v}V | Neutral I: ${row.neutral_current_a}A<br/>
+        Dataset Actual Alarm: <strong>${row.actual_alarm === 1 ? "ALARM" : "NORMAL"}</strong> →
+        Model Output: <strong>${t("status_names")[risk.status] || risk.status} (${risk.risk_score}%)</strong>
+      `;
+      box.classList.remove("hidden");
+      await loadAllData();
+      await openTransformerModal(state.currentModalDtId, true);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  initEvents();
+  await loadAllData();
+  await loadModelInfo();
+  applyTranslations();
+  syncSlidersToSelectedDt();
+  startProtectionLoop();
+});
