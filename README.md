@@ -90,7 +90,7 @@ Open `http://127.0.0.1:8000` in a desktop or mobile browser.
 
 ## 5. Serverless Deployment (Vercel)
 
-The repository is configured for single-project deployment on Vercel via `vercel.json` and `.vercelignore`:
+The repository is structured for zero-config single-project deployment on Vercel:
 - Static frontend files (`public/`) are served directly from Vercel CDN.
 - API requests (`/api/*`) route to the FastAPI serverless handler (`api/index.py`) using lightweight pure-Python ML inference (`api/model_artifact.json`, `89.8 KB`).
 - **Database Note:** When running on Vercel serverless without an external PostgreSQL URI, SQLite is initialized in `/tmp/surakshagrid.db` per container lifecycle (and can be reset anytime via the UI `Reset` button). Connecting an external PostgreSQL database in `api/db.py` enables persistent multi-user cloud storage.
