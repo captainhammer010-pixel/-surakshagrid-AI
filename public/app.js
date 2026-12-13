@@ -183,7 +183,8 @@ const state = {
   dtFilter: "ALL",
   alertFilter: "OPEN",
   mapFilter: "ALL",
-  selectedSimId: "DT-JLN-01",
+  selectedSimId: "DT-JLN-03",
+  simOverrides: {},
   kaggleSampleCursor: 0,
   detailChart: null,
   map: null,
@@ -255,15 +256,23 @@ async function loadAllData() {
       apiFetch("/api/actions?limit=20"),
       apiFetch("/api/alerts?status=OPEN"),
     ]);
-    state.transformers = dtRes.transformers || [];
+    state.transformers = (dtRes.transformers || []).map((dt) =>
+      state.simOverrides[dt.id] ? { ...dt, ...state.simOverrides[dt.id] } : dt
+    );
+    const rank = { HIGH_RISK: 1, WARNING: 2, NORMAL: 3 };
+    state.transformers.sort((a, b) => {
+      const rDiff = (rank[a.status] || 3) - (rank[b.status] || 3);
+      if (rDiff !== 0) return rDiff;
+      return (b.risk_score || 0) - (a.risk_score || 0);
+    });
     state.alerts = alRes.alerts || [];
     state.actions = actRes.actions || [];
     state.openAlertCount = (allOpen.alerts || []).length;
 
-    document.getElementById("statTotal").textContent = dtRes.summary.total;
-    document.getElementById("statHighRisk").textContent = dtRes.summary.high_risk;
-    document.getElementById("statWarning").textContent = dtRes.summary.warning;
-    document.getElementById("statNormal").textContent = dtRes.summary.normal;
+    document.getElementById("statTotal").textContent = state.transformers.length;
+    document.getElementById("statHighRisk").textContent = state.transformers.filter((x) => x.status === "HIGH_RISK").length;
+    document.getElementById("statWarning").textContent = state.transformers.filter((x) => x.status === "WARNING").length;
+    document.getElementById("statNormal").textContent = state.transformers.filter((x) => x.status === "NORMAL").length;
     document.getElementById("navAlertBadge").textContent = state.openAlertCount;
 
     renderTransformers();
@@ -390,6 +399,21 @@ function renderAlerts() {
           method: "POST",
           body: JSON.stringify({ action_type: actionType, actor_name: actor, notes: note }),
         });
+        if (["REPAIRED", "CLOSED"].includes(actionType)) {
+          const alertObj = state.alerts.find((x) => String(x.id) === String(alertId));
+          if (alertObj) {
+            state.simOverrides[alertObj.transformer_id] = {
+              protection_state: "NORMAL",
+              critical_load_on: 1,
+              non_critical_load_on: 1,
+              load_pct: 58.0,
+              oil_temp_c: 35.0,
+              voltage_v: 230.0,
+              risk_score: 14.0,
+              status: "NORMAL",
+            };
+          }
+        }
         showToast(`${t("wf_names")[actionType]} ✓`);
         await loadAllData();
       } catch (err) {
@@ -603,6 +627,16 @@ async function commitProtectionStep(id, load_pct, oil_temp_c, dangerSec, safeSec
         avg_voltage_v,
       }),
     });
+    state.simOverrides[id] = {
+      protection_state: res.protection_state,
+      critical_load_on: res.critical_load_on ? 1 : 0,
+      non_critical_load_on: res.non_critical_load_on ? 1 : 0,
+      load_pct,
+      oil_temp_c,
+      voltage_v: avg_voltage_v,
+      risk_score: res.risk?.risk_score,
+      status: res.risk?.status,
+    };
     if (res.event_logged === "AUTO_ISOLATED") {
       showToast(state.lang === "hi" ? "🛡️ गैर-जरूरी लोड स्वतः बंद किया गया!" : "🛡️ Non-critical load isolated!");
     } else if (res.event_logged === "AUTO_RESTORED") {
@@ -711,6 +745,7 @@ function renderMapMarkers() {
 
 /* ===== TRANSFORMER DETAIL MODAL ===== */
 async function openTransformerModal(dtId, preserveReplayBox = false) {
+  if (!dtId) return;
   state.currentModalDtId = dtId;
   const modal = document.getElementById("detailModal");
   if (!preserveReplayBox) {
@@ -813,6 +848,7 @@ function initEvents() {
   document.getElementById("resetDemoBtn").addEventListener("click", async () => {
     try {
       await apiFetch("/api/demo/reset", { method: "POST" });
+      state.simOverrides = {};
       state.dangerStartMs = null;
       state.safeStartMs = null;
       showToast(state.lang === "hi" ? "डेमो डेटा रीसेट किया गया" : "Demo reset complete");
@@ -930,10 +966,11 @@ function initEvents() {
   });
 
   document.getElementById("replayKaggleBtn").addEventListener("click", async () => {
-    if (!state.currentModalDtId) return;
+    const dtId = state.currentModalDtId;
+    if (!dtId) return;
     try {
       const res = await apiFetch(
-        `/api/kaggle-replay/${state.currentModalDtId}?sample_index=${state.kaggleSampleCursor++}`,
+        `/api/kaggle-replay/${dtId}?sample_index=${state.kaggleSampleCursor++}`,
         { method: "POST" }
       );
       const box = document.getElementById("replayResultBox");
@@ -947,7 +984,9 @@ function initEvents() {
       `;
       box.classList.remove("hidden");
       await loadAllData();
-      await openTransformerModal(state.currentModalDtId, true);
+      if (state.currentModalDtId === dtId) {
+        await openTransformerModal(dtId, true);
+      }
     } catch (err) {
       showToast(`Error: ${err.message}`);
     }
