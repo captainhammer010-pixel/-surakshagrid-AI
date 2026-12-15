@@ -31,22 +31,23 @@ const I18N = {
     always_on: "हमेशा चालू (ON)",
     preset_normal: "सामान्य (55%)",
     preset_warning: "चेतावनी (86%)",
-    preset_overload: "ओवरलोड ट्रिप (112%)",
+    preset_overload: "ओवरलोड (112% क्षमता)",
     preset_recover: "सुरक्षित वापसी (50%)",
-    load_lbl: "ट्रांसफार्मर लोड (Load %)",
+    load_lbl: "बिजली खपत बनाम सुरक्षित क्षमता (100% = पूरी क्षमता)",
+    load_help: "100% = ट्रांसफार्मर की पूरी सुरक्षित क्षमता (जैसे 100 kVA)। 100% से ऊपर का मतलब क्षमता से अधिक ओवरलोड है।",
     temp_lbl: "तेल का तापमान (Oil Temp °C)",
     volt_lbl: "औसत वोल्टेज (Voltage V)",
     timer_idle: "सिस्टम सामान्य निगरानी में है। रिले सुरक्षा तैयार है।",
-    ai_risk_score: "संयुक्त जोखिम स्कोर",
-    rf_prob: "ML मॉडल (Random Forest)",
+    ai_risk_score: "संयुक्त जोखिम स्कोर (0-100%)",
+    rf_prob: "AI खतरे की संभावना (0-100%)",
     prot_state_lbl: "रिले स्थिति",
     save_reading_btn: "डेटाबेस में रीडिंग सेव करें",
     open_wokwi: "Wokwi ESP32 हार्डवेयर सिमुलेशन खोलें",
     safety_disclaimer:
       "सुरक्षा सूचना: यह एक कम-वोल्टेज सिमुलेशन अवधारणा है। वास्तविक 11 kV / 433 V ट्रांसफार्मर पर उपयोग के लिए प्रमाणित रिले/ब्रेकर, योग्य इंजीनियर और DISCOM अनुमति अनिवार्य है।",
-    model_proof_title: "असली AI मॉडल व Kaggle डेटासेट रिपोर्ट (Honest Metrics)",
-    verified_badge: "Day-Grouped 80/20 Test",
-    feat_imp_title: "शीर्ष सेंसर संकेतक (Feature Importance)",
+    model_proof_title: "AI मॉडल व असली डेटा परीक्षण रिपोर्ट",
+    verified_badge: "असली डेटा पर परीक्षित",
+    feat_imp_title: "खतरा पकड़ने वाले मुख्य संकेत",
     map_heading: "उरई–जालौन ट्रांसफार्मर व आउटेज मानचित्र",
     map_sub: "किसी भी पिन पर टैप करें और तुरंत स्थिति व लोड देखें",
     nav_dt: "ट्रांसफार्मर",
@@ -70,8 +71,17 @@ const I18N = {
     btn_close: "बंद करें",
     view_details: "विवरण देखें",
     saved_db: "डेटाबेस में सहेजा गया ✓",
+    saved_updates_title: "डेटाबेस में सहेजे गए अपडेट (Backend Log):",
+    no_updates_yet: "अभी तक कोई फील्ड अपडेट सेव नहीं किया गया है। ऊपर टिप्पणी लिखकर बटन दबाएँ।",
     note_placeholder: "टिप्पणी लिखें (उदा. ढीला कनेक्शन ठीक किया)",
     no_alerts: "इस फ़िल्टर में कोई अलर्ट नहीं है।",
+    prot_states: {
+      NORMAL: "सामान्य (दोनों चालू)",
+      WARNING: "चेतावनी (निगरानी)",
+      HIGH_RISK_PREPARING: "3s जांच चालू...",
+      HIGH_RISK_ISOLATED: "गैर-जरूरी बंद (जरूरी चालू)",
+      RECOVERING: "5s सुरक्षित वापसी...",
+    },
     status_names: {
       HIGH_RISK: "उच्च खतरा",
       WARNING: "चेतावनी",
@@ -116,22 +126,23 @@ const I18N = {
     always_on: "ALWAYS ON",
     preset_normal: "Normal (55%)",
     preset_warning: "Warning (86%)",
-    preset_overload: "Overload Trip (112%)",
+    preset_overload: "Overload (112% of Limit)",
     preset_recover: "Safe Cool (50%)",
-    load_lbl: "Transformer Load (%)",
+    load_lbl: "Power Drawn vs Safe Limit (100% Max)",
+    load_help: "100% = full safe capacity (e.g. 100 kVA). Above 100% means demand exceeds safe capacity (Overload).",
     temp_lbl: "Oil Temperature (°C)",
     volt_lbl: "Average Voltage (V)",
     timer_idle: "System in normal monitoring. Relay protection ready.",
-    ai_risk_score: "Combined Risk Score",
-    rf_prob: "ML Model (Random Forest)",
-    prot_state_lbl: "Relay State",
+    ai_risk_score: "Combined Risk Score (0-100%)",
+    rf_prob: "AI Fault Chance (0-100%)",
+    prot_state_lbl: "Relay Status",
     save_reading_btn: "Save Reading to Database",
     open_wokwi: "Open Wokwi ESP32 Hardware Sim",
     safety_disclaimer:
       "Safety Note: Low-voltage simulation concept. Real 11 kV / 433 V deployment requires certified protection hardware, qualified engineers, and DISCOM approval.",
-    model_proof_title: "Real AI Model & Kaggle Dataset Report (Honest Metrics)",
-    verified_badge: "Day-Grouped 80/20 Test",
-    feat_imp_title: "Top Sensor Feature Importance",
+    model_proof_title: "AI Model & Real Sensor Test Report",
+    verified_badge: "Tested on Unseen Days",
+    feat_imp_title: "Top Warning Signals Learned by AI",
     map_heading: "Orai–Jalaun Transformer & Outage Map",
     map_sub: "Tap any pin to inspect live status and load priority",
     nav_dt: "Transformers",
@@ -155,8 +166,17 @@ const I18N = {
     btn_close: "Close",
     view_details: "View Details",
     saved_db: "Saved to database ✓",
+    saved_updates_title: "Saved Field Updates (Backend Log):",
+    no_updates_yet: "No field updates saved yet. Type a note above and tap an action button.",
     note_placeholder: "Enter field note (e.g., tightened loose LT lug)",
     no_alerts: "No alerts match this filter.",
+    prot_states: {
+      NORMAL: "Normal (All ON)",
+      WARNING: "Warning (Watch)",
+      HIGH_RISK_PREPARING: "3s Trip Check...",
+      HIGH_RISK_ISOLATED: "Non-Crit OFF (Water ON)",
+      RECOVERING: "5s Safe Cooldown...",
+    },
     status_names: {
       HIGH_RISK: "HIGH RISK",
       WARNING: "WARNING",
@@ -185,6 +205,7 @@ const state = {
   mapFilter: "ALL",
   selectedSimId: "DT-JLN-03",
   simOverrides: {},
+  alertOverrides: {},
   kaggleSampleCursor: 0,
   detailChart: null,
   map: null,
@@ -236,6 +257,7 @@ function applyTranslations() {
   renderTransformers();
   renderAlerts();
   renderSimTransformerSelect();
+  updateSliderLabels();
   updateSimRelayVisuals();
   renderModelProof();
   renderMapMarkers();
@@ -265,9 +287,23 @@ async function loadAllData() {
       if (rDiff !== 0) return rDiff;
       return (b.risk_score || 0) - (a.risk_score || 0);
     });
-    state.alerts = alRes.alerts || [];
+    state.alerts = (alRes.alerts || []).map((a) => {
+      const ov = state.alertOverrides[String(a.id)];
+      if (!ov) return a;
+      return {
+        ...a,
+        workflow_status: ov.alert.workflow_status,
+        assigned_to: ov.alert.assigned_to,
+        updated_at: ov.alert.updated_at,
+        logs: ov.logs || a.logs || [],
+      };
+    });
     state.actions = actRes.actions || [];
-    state.openAlertCount = (allOpen.alerts || []).length;
+    state.openAlertCount = (allOpen.alerts || []).filter((a) => {
+      const ov = state.alertOverrides[String(a.id)];
+      const wf = ov ? ov.alert.workflow_status : a.workflow_status;
+      return !["REPAIRED", "CLOSED"].includes(wf);
+    }).length;
 
     document.getElementById("statTotal").textContent = state.transformers.length;
     document.getElementById("statHighRisk").textContent = state.transformers.filter((x) => x.status === "HIGH_RISK").length;
@@ -313,6 +349,7 @@ function renderTransformers() {
             <div class="dt-metric">
               <span>${t("load_short")}</span>
               <strong>${dt.load_pct ?? "-"}%</strong>
+              <span class="dt-sub-val">${dt.load_pct != null ? `${Math.round((dt.capacity_kva * dt.load_pct) / 100)}/${dt.capacity_kva} kVA` : ""}</span>
             </div>
             <div class="dt-metric">
               <span>${t("temp_short")}</span>
@@ -382,6 +419,23 @@ function renderAlerts() {
             <button type="button" class="wf-btn ${a.workflow_status === "ESCALATED" ? "active-stage" : ""}" data-action="ESCALATED">${t("btn_escalate")}</button>
             <button type="button" class="wf-btn ${a.workflow_status === "CLOSED" ? "active-stage" : ""}" data-action="CLOSED">${t("btn_close")}</button>
           </div>
+          <div class="alert-saved-logs">
+            <div class="alert-saved-logs-title">${t("saved_updates_title")}</div>
+            ${
+              (a.logs || []).length
+                ? (a.logs || [])
+                    .slice(0, 4)
+                    .map(
+                      (l) => `
+                    <div class="alert-log-entry">
+                      <strong>${t("wf_names")[l.action_type] || l.action_type}</strong> • ${l.actor_name}: <em>${l.notes}</em>
+                      <span class="muted-text">(${l.created_at})</span>
+                    </div>`
+                    )
+                    .join("")
+                : `<div class="muted-text">${t("no_updates_yet")}</div>`
+            }
+          </div>
         </article>
       `;
     })
@@ -395,10 +449,11 @@ function renderAlerts() {
       const note = card.querySelector(".alert-note-input").value.trim();
       const actor = document.getElementById("linemanNameInput").value.trim() || "Ramesh Kumar (Lineman)";
       try {
-        await apiFetch(`/api/alerts/${alertId}/action`, {
+        const res = await apiFetch(`/api/alerts/${alertId}/action`, {
           method: "POST",
           body: JSON.stringify({ action_type: actionType, actor_name: actor, notes: note }),
         });
+        state.alertOverrides[String(alertId)] = res;
         if (["REPAIRED", "CLOSED"].includes(actionType)) {
           const alertObj = state.alerts.find((x) => String(x.id) === String(alertId));
           if (alertObj) {
@@ -414,7 +469,7 @@ function renderAlerts() {
             };
           }
         }
-        showToast(`${t("wf_names")[actionType]} ✓`);
+        showToast(`${t("saved_db")} (${t("wf_names")[actionType]})`);
         await loadAllData();
       } catch (err) {
         showToast(`Error: ${err.message}`);
@@ -480,7 +535,7 @@ function updateSimRelayVisuals() {
   nonCritState.textContent = isOn
     ? state.lang === "hi" ? "चालू (ON)" : "ON"
     : state.lang === "hi" ? "बंद / अलग किया गया (ISOLATED)" : "ISOLATED (OFF)";
-  protStateEl.textContent = dt.protection_state;
+  protStateEl.textContent = t("prot_states")[dt.protection_state] || dt.protection_state;
 }
 
 function syncSlidersToSelectedDt() {
@@ -495,7 +550,18 @@ function syncSlidersToSelectedDt() {
 }
 
 function updateSliderLabels() {
-  document.getElementById("simLoadVal").textContent = `${document.getElementById("simLoadSlider").value}%`;
+  const loadPct = Number(document.getElementById("simLoadSlider").value);
+  const dt = getSelectedSimDt();
+  const cap = dt ? dt.capacity_kva : 100;
+  const usedKva = Math.round((cap * loadPct) / 100);
+  let loadLabel = `${usedKva}/${cap} kVA • ${loadPct}%`;
+  if (loadPct >= 100) {
+    const over = loadPct - 100;
+    loadLabel += state.lang === "hi" ? ` (+${over}% ओवरलोड!)` : ` (+${over}% OVERLOAD!)`;
+  } else {
+    loadLabel += state.lang === "hi" ? " (सीमा में)" : " (Safe)";
+  }
+  document.getElementById("simLoadVal").textContent = loadLabel;
   document.getElementById("simTempVal").textContent = `${document.getElementById("simTempSlider").value}°C`;
   document.getElementById("simVoltVal").textContent = `${document.getElementById("simVoltSlider").value} V`;
 }
@@ -663,13 +729,15 @@ function renderModelProof() {
   const m = state.modelInfo.metrics;
   const rf = m.models.random_forest;
   document.getElementById("modelDatasetMeta").textContent =
-    `${m.dataset.name} • ${m.dataset.total_merged_active_rows.toLocaleString()} active rows (${m.dataset.alarm_rows.toLocaleString()} alarms) • ${m.dataset.split_method}`;
+    state.lang === "hi"
+      ? `${m.dataset.total_merged_active_rows.toLocaleString()} असली सेंसर रीडिंग पर प्रशिक्षित (${m.dataset.alarm_rows.toLocaleString()} वास्तविक खराबी घटनाएँ) • ${m.dataset.test_rows.toLocaleString()} अलग दिनों पर परीक्षित`
+      : `Trained on ${m.dataset.total_merged_active_rows.toLocaleString()} real 15-min readings (${m.dataset.alarm_rows.toLocaleString()} real alarms) • Tested on ${m.dataset.test_rows.toLocaleString()} unseen-day rows`;
 
   document.getElementById("modelMetricsGrid").innerHTML = `
-    <div class="metric-tile"><span>Accuracy</span><strong>${(rf.accuracy * 100).toFixed(1)}%</strong></div>
-    <div class="metric-tile"><span>Recall (Faults)</span><strong>${(rf.recall * 100).toFixed(1)}%</strong></div>
-    <div class="metric-tile"><span>ROC-AUC</span><strong>${rf.roc_auc.toFixed(3)}</strong></div>
-    <div class="metric-tile"><span>F1 Score</span><strong>${rf.f1_score.toFixed(3)}</strong></div>
+    <div class="metric-tile"><span>${state.lang === "hi" ? "सटीकता (Accuracy)" : "Test Accuracy"}</span><strong>${(rf.accuracy * 100).toFixed(1)}%</strong></div>
+    <div class="metric-tile"><span>${state.lang === "hi" ? "खतरा पकड़ा (Recall)" : "Faults Caught"}</span><strong>${(rf.recall * 100).toFixed(1)}%</strong></div>
+    <div class="metric-tile"><span>${state.lang === "hi" ? "AI स्कोर (AUC)" : "Reliability (AUC)"}</span><strong>${rf.roc_auc.toFixed(3)}</strong></div>
+    <div class="metric-tile"><span>${state.lang === "hi" ? "संतुलन (F1)" : "Balance (F1)"}</span><strong>${rf.f1_score.toFixed(3)}</strong></div>
   `;
 
   const topFeats = Object.entries(m.feature_importance).slice(0, 6);
@@ -849,6 +917,7 @@ function initEvents() {
     try {
       await apiFetch("/api/demo/reset", { method: "POST" });
       state.simOverrides = {};
+      state.alertOverrides = {};
       state.dangerStartMs = null;
       state.safeStartMs = null;
       showToast(state.lang === "hi" ? "डेमो डेटा रीसेट किया गया" : "Demo reset complete");

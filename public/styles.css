@@ -452,6 +452,42 @@ body {
 .wf-btn.warn { background: #d97706; color: #fff; border-color: #d97706; }
 .wf-btn.active-stage { outline: 2px solid var(--navy); outline-offset: 1px; }
 
+.alert-saved-logs {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.alert-saved-logs-title {
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+}
+.alert-log-entry {
+  padding: 3px 0;
+  border-top: 1px dashed #cbd5e1;
+  color: var(--ink);
+}
+.alert-log-entry:first-of-type {
+  border-top: none;
+}
+
+.slider-help {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.dt-sub-val {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .modal-alert-box {
   border-radius: 10px;
   padding: 10px 12px;

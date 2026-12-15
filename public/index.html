@@ -148,17 +148,18 @@
           <div class="preset-row">
             <button type="button" class="preset-btn safe" data-preset="normal" data-i18n="preset_normal">सामान्य (55%)</button>
             <button type="button" class="preset-btn warn" data-preset="warning" data-i18n="preset_warning">चेतावनी (86%)</button>
-            <button type="button" class="preset-btn danger" data-preset="overload" data-i18n="preset_overload">ओवरलोड ट्रिप (112%)</button>
+            <button type="button" class="preset-btn danger" data-preset="overload" data-i18n="preset_overload">ओवरलोड (112% क्षमता)</button>
             <button type="button" class="preset-btn cool" data-preset="recover" data-i18n="preset_recover">सुरक्षित वापसी (50%)</button>
           </div>
 
           <!-- Sliders -->
           <div class="slider-group">
             <div class="slider-label">
-              <span data-i18n="load_lbl">ट्रांसफार्मर लोड (Load %)</span>
+              <span data-i18n="load_lbl">बिजली खपत बनाम सुरक्षित क्षमता (100% = पूरी क्षमता)</span>
               <strong id="simLoadVal">60%</strong>
             </div>
             <input id="simLoadSlider" type="range" min="20" max="150" value="60" />
+            <p class="slider-help" data-i18n="load_help">100% = ट्रांसफार्मर की पूरी सुरक्षित क्षमता (जैसे 100 kVA)। 100% से ऊपर जाने का मतलब ओवरलोड (क्षमता से अधिक मांग) है।</p>
           </div>
 
           <div class="slider-group">
@@ -213,13 +214,13 @@
         <!-- Real AI Model & Kaggle Proof Card -->
         <div class="model-proof-card">
           <div class="proof-head">
-            <h3 data-i18n="model_proof_title">असली AI मॉडल व Kaggle डेटासेट रिपोर्ट (Honest Metrics)</h3>
-            <span class="badge-real" data-i18n="verified_badge">Day-Grouped 80/20 Test</span>
+            <h3 data-i18n="model_proof_title">AI मॉडल व असली डेटा परीक्षण रिपोर्ट</h3>
+            <span class="badge-real" data-i18n="verified_badge">असली सेंसर डेटा पर परीक्षित</span>
           </div>
           <p class="muted-text" id="modelDatasetMeta">Loading dataset evaluation metrics...</p>
           <div class="metrics-grid" id="modelMetricsGrid"></div>
           <div class="feat-imp-wrap">
-            <h4 data-i18n="feat_imp_title">शीर्ष सेंसर संकेतक (Feature Importance)</h4>
+            <h4 data-i18n="feat_imp_title">खतरा पकड़ने वाले मुख्य संकेत</h4>
             <div id="featureImportanceBars"></div>
           </div>
         </div>
