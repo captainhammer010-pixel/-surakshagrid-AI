@@ -91,6 +91,7 @@ def health():
         "ok": True,
         "service": "SurakshaGrid AI",
         "region": "Orai, Jalaun District, Uttar Pradesh",
+        "storage": "postgresql" if db.is_postgres() else "sqlite",
         "wokwi_url": "https://wokwi.com/projects/481829790729222145",
     }
 

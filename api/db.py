@@ -1,16 +1,19 @@
 """
-SQLite persistence layer for SurakshaGrid AI.
+Dual-mode persistence layer for SurakshaGrid AI (SQLite + Cloud PostgreSQL).
 
-Uses ./data/surakshagrid.db locally and /tmp/surakshagrid.db on Vercel serverless
-(where the deployment bundle is read-only), auto-initializing and seeding on startup.
+- Uses PostgreSQL (Supabase / Neon) automatically when DATABASE_URL or POSTGRES_URL
+  is configured (unless SURAKSHAGRID_DB_PATH is explicitly set for local tests).
+- Falls back to ./data/surakshagrid.db locally or /tmp/surakshagrid.db on Vercel.
 """
 from __future__ import annotations
 
 import os
 import sqlite3
+import ssl
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
 
 from api.ml_engine import assess_transformer_risk
 
@@ -19,6 +22,19 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 def now_ist_iso() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+
+
+def _get_database_url() -> str | None:
+    if os.environ.get("SURAKSHAGRID_DB_PATH"):
+        return None
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if url and url.strip():
+        return url.strip()
+    return None
+
+
+def is_postgres() -> bool:
+    return _get_database_url() is not None
 
 
 def get_db_path() -> Path:
@@ -34,11 +50,89 @@ def get_db_path() -> Path:
     return p
 
 
-def get_conn() -> sqlite3.Connection:
+class _PgCursorWrapper:
+    def __init__(self, raw_cur: Any):
+        self._cur = raw_cur
+
+    @property
+    def lastrowid(self) -> int | None:
+        return getattr(self._cur, "lastrowid", None)
+
+    def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> "_PgCursorWrapper":
+        pg_sql = sql.replace("?", "%s")
+        self._cur.execute(pg_sql, tuple(params))
+        return self
+
+    def _to_dict(self, row: Any) -> dict[str, Any]:
+        cols = [d[0] for d in self._cur.description]
+        return dict(zip(cols, row))
+
+    def fetchone(self) -> dict[str, Any] | None:
+        row = self._cur.fetchone()
+        if row is None:
+            return None
+        return self._to_dict(row)
+
+    def fetchall(self) -> list[dict[str, Any]]:
+        rows = self._cur.fetchall()
+        if not rows:
+            return []
+        cols = [d[0] for d in self._cur.description]
+        return [dict(zip(cols, r)) for r in rows]
+
+
+class _PgConnWrapper:
+    def __init__(self, raw_conn: Any):
+        self._conn = raw_conn
+
+    def cursor(self) -> _PgCursorWrapper:
+        return _PgCursorWrapper(self._conn.cursor())
+
+    def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> _PgCursorWrapper:
+        cur = self.cursor()
+        cur.execute(sql, params)
+        return cur
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def get_conn() -> Any:
+    db_url = _get_database_url()
+    if db_url:
+        import pg8000.dbapi
+
+        parsed = urlparse(db_url)
+        qs = parse_qs(parsed.query or "")
+        sslmode = (qs.get("sslmode", ["require"])[0] or "require").lower()
+        ssl_ctx = None if sslmode == "disable" else ssl.create_default_context()
+        raw = pg8000.dbapi.connect(
+            user=unquote(parsed.username or "postgres"),
+            password=unquote(parsed.password or ""),
+            host=parsed.hostname or "localhost",
+            port=parsed.port or 5432,
+            database=(parsed.path or "/postgres").lstrip("/") or "postgres",
+            ssl_context=ssl_ctx,
+            timeout=10,
+        )
+        return _PgConnWrapper(raw)
+
     conn = sqlite3.connect(str(get_db_path()), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
+
+
+def _insert_returning_id(cur: Any, sql: str, params: tuple[Any, ...]) -> int:
+    if is_postgres():
+        cur.execute(f"{sql.rstrip()} RETURNING id", params)
+        row = cur.fetchone()
+        return int(row["id"])
+    cur.execute(sql, params)
+    return int(cur.lastrowid)
 
 
 SEED_TRANSFORMERS = [
@@ -280,19 +374,16 @@ SEED_TRANSFORMERS = [
 
 def init_db(force_reset: bool = False) -> None:
     conn = get_conn()
+    pg = is_postgres()
+    id_col = "SERIAL PRIMARY KEY" if pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
     try:
         cur = conn.cursor()
         if force_reset:
-            cur.executescript(
-                """
-                DROP TABLE IF EXISTS action_logs;
-                DROP TABLE IF EXISTS alerts;
-                DROP TABLE IF EXISTS telemetry;
-                DROP TABLE IF EXISTS transformers;
-                """
-            )
+            for tbl in ("action_logs", "alerts", "telemetry", "transformers"):
+                suffix = " CASCADE" if pg else ""
+                cur.execute(f"DROP TABLE IF EXISTS {tbl}{suffix}")
 
-        cur.executescript(
+        ddl_statements = [
             """
             CREATE TABLE IF NOT EXISTS transformers (
                 id TEXT PRIMARY KEY,
@@ -313,10 +404,11 @@ def init_db(force_reset: bool = False) -> None:
                 non_critical_load_on INTEGER NOT NULL DEFAULT 1,
                 protection_state TEXT NOT NULL DEFAULT 'NORMAL',
                 assigned_lineman TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS telemetry (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_col},
                 transformer_id TEXT NOT NULL REFERENCES transformers(id) ON DELETE CASCADE,
                 recorded_at TEXT NOT NULL,
                 load_pct REAL NOT NULL,
@@ -332,10 +424,11 @@ def init_db(force_reset: bool = False) -> None:
                 ml_rf_probability REAL NOT NULL,
                 status TEXT NOT NULL,
                 source TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS alerts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_col},
                 transformer_id TEXT NOT NULL REFERENCES transformers(id) ON DELETE CASCADE,
                 created_at TEXT NOT NULL,
                 severity TEXT NOT NULL,
@@ -347,21 +440,25 @@ def init_db(force_reset: bool = False) -> None:
                 workflow_status TEXT NOT NULL DEFAULT 'NEW',
                 assigned_to TEXT NOT NULL,
                 updated_at TEXT NOT NULL
-            );
-
+            )
+            """,
+            f"""
             CREATE TABLE IF NOT EXISTS action_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_col},
                 alert_id INTEGER REFERENCES alerts(id) ON DELETE SET NULL,
                 transformer_id TEXT NOT NULL REFERENCES transformers(id) ON DELETE CASCADE,
                 actor_name TEXT NOT NULL,
                 action_type TEXT NOT NULL,
                 notes TEXT NOT NULL,
                 created_at TEXT NOT NULL
-            );
-            """
-        )
+            )
+            """,
+        ]
+        for stmt in ddl_statements:
+            cur.execute(stmt)
 
-        existing = cur.execute("SELECT COUNT(*) FROM transformers").fetchone()[0]
+        existing_row = cur.execute("SELECT COUNT(*) AS cnt FROM transformers").fetchone()
+        existing = existing_row["cnt"] if isinstance(existing_row, dict) else existing_row[0]
         if existing == 0:
             _seed_initial_data(cur)
         conn.commit()
@@ -369,7 +466,7 @@ def init_db(force_reset: bool = False) -> None:
         conn.close()
 
 
-def _seed_initial_data(cur: sqlite3.Cursor) -> None:
+def _seed_initial_data(cur: Any) -> None:
     base_time = datetime.now(IST)
     for idx, t in enumerate(SEED_TRANSFORMERS):
         prot_state, crit_on, non_crit_on = t["init_protection"]
@@ -441,7 +538,8 @@ def _seed_initial_data(cur: sqlite3.Cursor) -> None:
         if final_risk["status"] in ("WARNING", "HIGH_RISK"):
             created_ts = (base_time - timedelta(minutes=12 + idx)).strftime("%Y-%m-%d %H:%M:%S IST")
             wf_status = "VISIT_STARTED" if t["id"] == "DT-JLN-02" else "NEW"
-            cur.execute(
+            alert_id = _insert_returning_id(
+                cur,
                 """
                 INSERT INTO alerts (
                     transformer_id, created_at, severity, risk_score,
@@ -456,7 +554,6 @@ def _seed_initial_data(cur: sqlite3.Cursor) -> None:
                     wf_status, t["assigned_lineman"], created_ts,
                 ),
             )
-            alert_id = cur.lastrowid
             if prot_state == "HIGH_RISK_ISOLATED":
                 cur.execute(
                     """
@@ -601,7 +698,8 @@ def record_telemetry_and_assess(
                 (transformer_id,),
             ).fetchone()
             if not open_alert:
-                cur.execute(
+                created_alert_id = _insert_returning_id(
+                    cur,
                     """
                     INSERT INTO alerts (
                         transformer_id, created_at, severity, risk_score,
@@ -616,7 +714,6 @@ def record_telemetry_and_assess(
                         t["assigned_lineman"], ts,
                     ),
                 )
-                created_alert_id = cur.lastrowid
             elif risk["status"] == "HIGH_RISK" and open_alert["severity"] != "HIGH_RISK":
                 cur.execute(
                     """
@@ -784,7 +881,20 @@ def list_alerts(status_filter: str | None = None, severity_filter: str | None = 
                 a.id DESC
         """
         rows = conn.execute(query, params).fetchall()
-        return [dict(r) for r in rows]
+        alerts = [dict(r) for r in rows]
+        if alerts:
+            log_rows = conn.execute(
+                "SELECT * FROM action_logs WHERE alert_id IS NOT NULL ORDER BY id DESC LIMIT 100"
+            ).fetchall()
+            logs_by_alert: dict[int, list[dict[str, Any]]] = {}
+            for lr in log_rows:
+                d = dict(lr)
+                aid = d.get("alert_id")
+                if aid is not None:
+                    logs_by_alert.setdefault(int(aid), []).append(d)
+            for a in alerts:
+                a["logs"] = logs_by_alert.get(int(a["id"]), [])
+        return alerts
     finally:
         conn.close()
 
